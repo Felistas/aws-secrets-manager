@@ -4,7 +4,7 @@ This module provisions an AWS Secrets Manager secret with optional replication, 
 
 ## Features
 
-- Create a Secrets Manager secret with a custom naming convention: <environment>/<service>/<name>
+- Create a Secrets Manager secret with a custom naming convention: `<environment>/<service>/<name>`
 - Automatic secret rotation using a Lambda function
 - Support for ephemeral credentials
 - Optional cross-region secret replication
