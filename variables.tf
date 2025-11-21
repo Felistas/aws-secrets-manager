@@ -44,6 +44,12 @@ variable "force_overwrite_replica_secret" {
   type        = bool
 }
 
+variable "generate_temporary_credentials" {
+  type        = bool
+  description = "Generate temp credentials"
+  default     = false
+}
+
 variable "tags" {
   # tags are enforced to ensure easy tracking of secrets per team
   description = "A map of tags for the AWS secrets"
@@ -105,24 +111,26 @@ variable "secret_string_wo" {
   description = "Defines the text data to encrypt and store in the secret version. It must be provided if neither secret_binary nor secret_string is set."
   type        = string
   default     = null
+  sensitive   = true
 }
 
 variable "secret_string_wo_version" {
   description = "Used together with secret_string_wo to trigger an update. Increment this value when an update to secret_string_wo is required."
-  type        = string
-  default     = null
+  type        = number
+  default     = 1
 }
 
 variable "version_stages" {
   description = "Specifies a list of staging labels that are attached to this version of the secret. A staging label must be unique to a single version of the secret"
   type        = list(string)
-  default     = null
+  default     = ["AWSCURRENT"]
 }
 
 variable "secret_string" {
   description = "Specifies binary data that you want to encrypt and store in this version of the secret. This is required if `secret_string` or `secret_string_wo` is not set. Needs to be encoded to base64"
   type        = string
   default     = null
+  sensitive   = true
 }
 
 variable "replica" {

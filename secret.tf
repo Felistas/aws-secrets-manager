@@ -27,18 +27,28 @@ resource "aws_secretsmanager_secret" "this" {
 }
 
 /*
+This resource block creates ephemeral passwords designed for temporary use.
+*/
+ephemeral "random_password" "random_password" {
+  count            = var.generate_temporary_credentials ? 1 : 0
+  length           = 16
+  override_special = "!#$%&*()-_=+[]{}<>:?"
+}
+
+/*
 Secret Version Resource
-# Stores secret value
-# Supports custom version stages
+- Stores secret value
+- Supports custom version stages
+- Only emphemeral and persistent secret can be used at one time and not both at the same time.
 */
 resource "aws_secretsmanager_secret_version" "this" {
-  secret_id     = aws_secretsmanager_secret.this.id
-  secret_string = var.secret_string
-  secret_binary = var.secret_binary
-  region        = var.region
-  #   secret_string_wo         = var.secret_string_wo
-  #   secret_string_wo_version = var.secret_string_wo_version
-  version_stages = var.version_stages
+  secret_id                = aws_secretsmanager_secret.this.id
+  region                   = var.region
+  secret_string            = var.secret_string
+  secret_binary            = var.secret_binary
+  secret_string_wo         = var.generate_temporary_credentials ? ephemeral.random_password.random_password[0].result : null
+  secret_string_wo_version = var.generate_temporary_credentials ? var.secret_string_wo_version : null
+  version_stages           = var.version_stages
 }
 
 /*

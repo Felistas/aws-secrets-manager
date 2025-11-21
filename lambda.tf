@@ -6,8 +6,9 @@ data "archive_file" "rotation_lambda_zip" {
 }
 
 # Lambda function to handle automatic secret rotation
+# TODO: Have one lambda that rotates multiple secrets instead of having a lambda per secret.
 resource "aws_lambda_function" "secret_rotation" {
-  function_name = "secret-rotation"
+  function_name = "${var.environment}-${var.service_name}-${var.name}-secret-rotation"
   role          = aws_iam_role.lambda_exec.arn
   handler       = "rotate_secret.lambda_handler"
   runtime       = "python3.11"
@@ -19,7 +20,7 @@ resource "aws_lambda_function" "secret_rotation" {
 
 # Lambda IAM role for execution
 resource "aws_iam_role" "lambda_exec" {
-  name = "lambda-secret-rotation-role"
+  name = "${var.environment}-${var.service_name}-${var.name}-lambda-secret-rotation-role"
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
